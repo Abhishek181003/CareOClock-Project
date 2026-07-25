@@ -61,6 +61,7 @@ const userSchema = new mongoose.Schema({
         minLength: [8, 'Password must be at least 8 characters'],
         select: false // Excluded from query results by default
     },
+    
     isActive: {
         type: Boolean,
         default: true,
