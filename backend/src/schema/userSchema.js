@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
-const validator = require('validator'); // Industry standard validation library
+const validator = require('validator');
+const bcrypt = require('bcrypt');
 
 const userSchema = new mongoose.Schema({
     // --- Profile Details ---
@@ -152,18 +153,26 @@ userSchema.virtual('age').get(function () {
     return age;
 });
 
-userSchema.pre("save", async function (next) {
-    if (!this.isModified("password")) return next();
-
-    this.password = await bcrypt.hash(this.password, 12);
-
-    next();
+userSchema.pre("save", async function () {
+    console.log("Executing User pre save hook");
+    /*
+    The issue is that every time you save the user, the password gets hashed again.
+    So we check it via isModified()
+    */
+    if (!this.isModified("password")) {
+        return;
+    }
+    try {
+        const hashedPassword = await bcrypt.hash(this.password, 10);
+        this.password = hashedPassword;
+        console.log("Existing from the pre save hook");
+    } catch (error) {
+        next(error);
+    }
 });
 
 
 // --- Compound Indexes for Query Optimization ---
-userSchema.index({ email: 1 });
-userSchema.index({ role: 1 });
 userSchema.index({ accessPin: 1 }, { sparse: true });
 
 const User = mongoose.models.User || mongoose.model("User", userSchema);

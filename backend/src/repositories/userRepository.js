@@ -25,7 +25,10 @@ async function findUserById(id){
  * @param {String}
  * @returns {Promise<Object>}
  */
-async function findUserByEmail(email){
+async function findUserByEmail(email , isPass){
+    if(isPass.includePassword===true){
+        return await User.findOne({email}).select("+password");
+    }
     const user = await User.findOne({email});
     return user;
 }

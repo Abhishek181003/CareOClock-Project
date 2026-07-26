@@ -1,6 +1,10 @@
 const express = require("express");
+const cookieParser = require('cookie-parser')
+
 const {PORT} = require('./config/serverConfig');
-const userRouter = require('./routes/userRoute');
+const authRouter = require('./routes/authRoute');
+
+const connectDB = require("./config/dbConfig");
 
 const app = express();
 
@@ -11,8 +15,21 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
 // Registering Routes
-app.use("/user", userRouter);
+app.use("/auth", authRouter);
 
-app.listen(PORT , ()=>{
+app.use((err, req, res, next) => {
+    console.log("Global Error Handler:", err);
+
+    return res.status(err.statusCode || 500).json({
+        success: false,
+        message: err.message,
+        error: {
+            statusCode: err.statusCode || 500
+        }
+    });
+});
+
+app.listen(PORT , async ()=>{
     console.log(`server is up on port ${PORT}`);
+    await connectDB();
 })
